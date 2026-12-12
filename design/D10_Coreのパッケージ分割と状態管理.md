@@ -117,7 +117,7 @@ Boardが火と鍋への命中を別々に返す。Heatingは設定火力を維�
 | D02・D08 | Type IとSessionが入力元の切替・保持・消費を担当する。Coreは入力機器を識別せず、Type IIから入力と制御要求を受ける |
 | [D03](D03_公開状態・事象・営業結果.md) | `GameSimulation.Current` は不変の `WorldState`。StepとApplyは `TransitionResult` で状態と `GameEvent` 列を返す。`GameResult` はFinishedへの遷移時だけ返す |
 | [D04](D04_共通サービス契約.md) | 設定・音声・保存などの共通サービスをCoreから直接呼ばない。Type IIが公開結果を配信し、表示と演出はType IIIで扱う |
-| [D05](D05_制作データ取得契約.md)・[D09](https://github.com/traP-jp/h26w_07/issues/21) | Type IIからルール、論理座標の判定形状・配置、Seedを受け取る。JSONの読込、Editorの編集、画面への投影はCoreに持ち込まない |
+| [D05](D05_制作データ取得契約.md)・[D09](D09_調理台の配置と当たり判定.md) | Type IIからルール、論理座標の判定形状・配置、Seedを受け取る。JSONの読込、Editorの編集、画面への投影はCoreに持ち込まない |
 
 `SimulationState` とその配下、`DishResult`、各Dispatcherの入出力はCore内部に閉じる。内部の `State.OrderState` からD03の公開用 `WorldState.Order` に必要な値だけを写す。1皿の結果を営業全体の `GameResult` として公開しない。今回の分割によるD02〜D05の公開型の変更はない。
 

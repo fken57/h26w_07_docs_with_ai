@@ -2,7 +2,7 @@
 
 [テスト一覧](README.md)
 
-3ファイルの読込、Contentウィンドウでの編集、Scene・Prefab上の判定形状を検証します。配置をJSONへ保存するB05とSchema生成を担うB06は[開発基盤](foundation.md)にあります。
+3ファイルの読込、Contentウィンドウでの編集、Scene・Prefab上の判定形状を検証します。[D09](../D09_調理台の配置と当たり判定.md) の `StageLayout` を編集するB05とSchema生成を担うB06は[開発基盤](foundation.md)にあります。
 
 ## W38　Infrastructure.Content
 
