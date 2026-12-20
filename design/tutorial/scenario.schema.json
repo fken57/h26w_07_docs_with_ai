@@ -213,6 +213,16 @@
             "id": {
               "const": "S05"
             },
+            "pages": {
+              "const": [
+                "order"
+              ]
+            },
+            "focus": {
+              "const": [
+                "recipe"
+              ]
+            },
             "action": false
           }
         },
@@ -222,14 +232,16 @@
             "id": {
               "const": "S06"
             },
-            "action": false
-          }
-        },
-        {
-          "$ref": "#/$defs/step",
-          "properties": {
-            "id": {
-              "const": "S07"
+            "pages": {
+              "const": [
+                "pickup"
+              ]
+            },
+            "focus": {
+              "const": [
+                "pot",
+                "pickup"
+              ]
             },
             "action": {
               "const": {
@@ -251,7 +263,40 @@
           "$ref": "#/$defs/step",
           "properties": {
             "id": {
+              "const": "S07"
+            },
+            "pages": {
+              "const": [
+                "band"
+              ]
+            },
+            "focus": {
+              "const": [
+                "thermometer"
+              ]
+            },
+            "action": false
+          }
+        },
+        {
+          "$ref": "#/$defs/step",
+          "properties": {
+            "id": {
               "const": "S08"
+            },
+            "pages": {
+              "const": [
+                "temperature",
+                "sear",
+                "burn"
+              ]
+            },
+            "focus": {
+              "const": [
+                "pot",
+                "fire",
+                "thermometer"
+              ]
             },
             "action": {
               "const": {
@@ -299,6 +344,9 @@
             "id": {
               "const": "S10"
             },
+            "pages": {
+              "const": ["pause", "bug"]
+            },
             "action": {
               "const": {
                 "condition": "burned",
@@ -310,6 +358,13 @@
                 "good": "burnPoint",
                 "retry": "bug_retry"
               }
+            },
+            "focus": {
+              "const": [
+                "hazard",
+                "fire",
+                "power"
+              ]
             }
           },
           "required": [
@@ -333,6 +388,13 @@
                 "good": "impactPoint",
                 "retry": "ice_retry"
               }
+            },
+            "focus": {
+              "const": [
+                "hazard",
+                "pot",
+                "fire"
+              ]
             }
           },
           "required": [
@@ -355,6 +417,12 @@
                 "good": "impactPoint",
                 "retry": "oil_retry"
               }
+            },
+            "focus": {
+              "const": [
+                "hazard",
+                "fire"
+              ]
             }
           },
           "required": [
@@ -366,6 +434,9 @@
           "properties": {
             "id": {
               "const": "S13"
+            },
+            "pages": {
+              "const": ["recap", "resume"]
             },
             "action": {
               "const": {
@@ -458,13 +529,16 @@
         "burn",
         "sear_hint",
         "steam",
+        "cool",
         "steam_hint",
         "deliver",
         "deliver_hint",
+        "pause",
         "bug",
         "bug_hint",
         "bug_retry",
         "ice",
+        "ice_effect",
         "ice_hint",
         "ice_retry",
         "finish",
@@ -476,6 +550,7 @@
         "oil",
         "oil_hint",
         "oil_retry",
+        "recap",
         "resume",
         "resume_hint",
         "help_pot",
@@ -543,6 +618,7 @@
               "recipe",
               "pickup",
               "delivery",
+              "hazard",
               "none"
             ]
           }
@@ -605,6 +681,26 @@
             "retry": {
               "$ref": "#/$defs/line"
             }
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "focus": {
+            "contains": {
+              "const": "hazard"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "id": {
+            "enum": [
+              "S10",
+              "S11",
+              "S12"
+            ]
           }
         }
       }
