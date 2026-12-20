@@ -2,22 +2,37 @@
 
 [仕様と編集方法](README.md) ｜ [進行表](scenario.json) ｜ [進行スキーマ](scenario.schema.json) ｜ [文面スキーマ](lines.schema.json)
 
-以下は採用時に追加する契約。実装済みのAPIと区別する。実装側の照合点は [main 3e41769](https://github.com/traP-jp/h26w_07/tree/3e4176969f2dd5986de4933d00f10c620f8fafc8)。暫定正本 [2822d2e](https://github.com/moppu599/h26w_07_docs_with_ai/tree/2822d2e972eb81076f0ed9168c945bc452c1aed9) の通常営業との差を明記する。W51・W52・W56の統合状況は実装開始時に再照合する。
+[T00 の決定](https://github.com/traP-jp/h26w_07/issues/323#issuecomment-7877862237) に基づく v1.1 の契約案。統合先は [moppu599/main2-staging（照合時 5353908）](https://github.com/traP-jp/h26w_07/tree/5353908cb0bd4e1b8b56c74d85c6be06882b33e1)。通常営業は [暫定正本 9eb7233](https://github.com/moppu599/h26w_07_docs_with_ai/tree/9eb7233005ede9e07d7a344d36d2fa7519898d5b) と実装側の写し（396cedf）を区別する。公開型と参照許可は実装前に承認・同期する。W51・W52・W56の統合状況もその時点で再照合する。
 
 ## 1　参照方向と所有者
 
 | 所属 | 追加する公開面と境界 |
 |---|---|
-| Contracts.Common | 既存の遷移先に Tutorial を追加。Start → Tutorial、Tutorial → Game または Start を許可。Core、Contracts.Game、Contracts.Tutorial への参照を追加しない。 |
+| Contracts.Common | 既存の ISceneNavigator と遷移先 Start・Game・Result を維持。練習の入場要求には予約・一度限りの消費・取消だけを公開する。Core、Contracts.Game、Contracts.Tutorial への参照を追加しない。 |
 | Contracts.Tutorial | 不変の TutorialScenario（version、料理、列、timing、thresholds、assistance、機器別参照、ボタン、順序付き steps）、TutorialStep、TutorialAction、TutorialText。ITutorialRepository.Load() は検証済みのシナリオと文面、またはパス・キー・理由を持つ読込失敗を返す。Unity と Game の具象型に依存しない。 |
 | Infrastructure.Content | 上記契約を実装。入力ファイルは scenario.json と lines.ja.json。変更は次回の練習入場で反映。シーン参照や表示文からの条件推定は禁止。 |
 | Game.Core | 不変のルールと SimulationDirective を所有。既存 Step(InputFrame) は通常営業のまま、追加の Step(InputFrame, SimulationDirective) で工程保持と単発要求を受ける。Core から Contracts / Tutorial / Unity を参照しない。 |
 | Contracts.Game | IExecutionPolicy.Read() → ExecutionPlan、IExecutionObserver.OnTick(ExecutionObservation)。Plan は Core進行可否、許可入力、工程保持と任意の障害物要求を含む不変値。Observation は下記。シナリオIDやセリフを渡さない。 |
 | Game.TypeII | 呼出側。実行方針の取得、入力消費、Core実行、公開、観測、停止制御を直列化する。通常営業は従来の経路を維持。 |
 | Tutorial | Model が両インターフェースを実装。固定Tickで状態・許可・達成・再挑戦を判断。Presenter は表示差分、UI操作の橋渡し、遷移要求を担当。View は描画とUI入力を担当。Gameの各実装Packageを直接参照しない。 |
-| CompositionRoot | TutorialLifetimeScope に専用のModel、既存入力・Session・Type II・必要なType III、制作データと練習用ルールを登録。Start・Game・Resultとは共有しない。共通の設定と音声サービスは既存方針に従う。 |
+| CompositionRoot | GameLifetimeScope で入場時に一度だけ構成を選ぶ。練習時に Tutorial.Model、検証済みデータ、練習用ルールを登録。盤面・入力・HUD と Type II の配線を共用し、Core と Session は入場ごとに生成する。設定と音声サービスの寿命は既存方針に従う。 |
 
-実装時には、実装リポジトリの AGENTS.md、開発規約の3シーン限定部分、補足5.7の参照許可表、asmdef検査とシーン一覧を **v1.1 のみ** 一緒に同期する。通常営業の契約とv1.0の凍結条件は維持する。Contracts.Tutorial は独立、Tutorial からは Contracts.Common / Game / Tutorial と許可済みのCore公開値型のみを使用。ポート越しの実行時通知を逆向きの実装参照にしない。
+3シーン構成とv1.0の凍結条件を維持する。v1.1 の参照追加は承認後に実装側の AGENTS.md、補足5.7の参照許可表、asmdef検査と同期する。Contracts.Tutorial は独立、Tutorial からは Contracts.Common / Game / Tutorial と許可済みのCore公開値型のみを使用。ポート越しの実行時通知を逆向きの実装参照にしない。
+
+### Game 入場時の切り替え（T01・T08）
+
+[既存の遷移契約](https://github.com/traP-jp/h26w_07/blob/5353908cb0bd4e1b8b56c74d85c6be06882b33e1/Assets/Program/Contracts/Common/SceneNavigation.cs) を使う。要求は Start から次の Game までだけ存続する。進行や文面を共通契約に載せず、検証したデータは消費した入場にだけ渡す。
+
+| 操作 | 要求と遷移 | 確認する結果 |
+|---|---|---|
+| 通常開始・再挑戦 | 予約せず GoToGameAsync | 練習データを読まずに通常営業が始まる。 |
+| タイトルの「ちゅーとりある」 | Infrastructure.Content が ITutorialRepository.Load() で検証。成功時だけ予約して GoToGameAsync | 読込失敗時は予約せず Start で再操作できる。検証中と遷移中の連打で要求を重ねない。 |
+| 遷移失敗・取消 | その操作で予約した未消費の要求だけを取り消す | 操作を復帰する。遅れて届く失敗通知で次の予約を消さない。直後の通常開始に影響しない。 |
+| Game 初期化 | 予約があれば一度だけ消費し、練習として構成を固定 | 同じ入場で再判定しない。Tutorial.Model が進行を持ち、Type II が入力と更新を仲介する。 |
+| 途中退出・完了後にタイトルへ | GoToStartAsync | 購読と入力を破棄し、再入場は最初から始める。 |
+| 完了後に本番へ | 予約せず GoToGameAsync で Game を読み直す | 新しい Core と Session で開始。練習の結果送信は0回。 |
+
+T01 で予約の二重消費・取消・再予約を単体検査する。T08 では W73 のカプセル表示と設定からの復帰を維持し、設定を閉じた後に通常開始と練習開始をそれぞれ試す。読込失敗と遷移失敗からの復帰、退出後の再入場、完了から本番への切り替えも V04・V05・V07 で確認する。
 
 ### 受け渡す値
 

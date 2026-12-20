@@ -1,6 +1,6 @@
 # 練習のシーン構成と試作からの引き継ぎ
 
-[設計課題 T00](https://github.com/traP-jp/h26w_07/issues/323) の判断資料。2026年12月20日現在、v1.1 では一皿・15段階の試作を基に進める方針。**練習に使うシーン、公開契約、統合先は未決定**。ここでは [設計案 911166f](https://github.com/fken57/h26w_07_docs_with_ai/blob/911166fa3a23c68c17b4632d76bc2b5d8cf4f9b2/design/tutorial/contracts.md) と [試作 29f6645](https://github.com/traP-jp/h26w_07/tree/29f66451116b8052a0c2e34187a0a065c03487ab) を照合する。v1.0 の仕様と出荷条件は維持する。
+[T00 の決定（2026年12月20日）](https://github.com/traP-jp/h26w_07/issues/323#issuecomment-7877862237) により、v1.1 は **Game を共用** し、統合先を `moppu599/main2-staging` とする。[入場と退出の契約案](contracts.md) に採用方針を反映した。以下は決定前の [設計案 911166f](https://github.com/fken57/h26w_07_docs_with_ai/blob/911166fa3a23c68c17b4632d76bc2b5d8cf4f9b2/design/tutorial/contracts.md) と [試作 29f6645](https://github.com/traP-jp/h26w_07/tree/29f66451116b8052a0c2e34187a0a065c03487ab) の比較記録。v1.0 の仕様と出荷条件は維持する。
 
 ## 受け取りと温度説明の順序
 
@@ -26,9 +26,9 @@
 | 進行と表示 | [FixedTickDriver](https://github.com/traP-jp/h26w_07/blob/29f66451116b8052a0c2e34187a0a065c03487ab/Assets/Program/Game/TypeII/FixedTickDriver.cs) が `PracticeTick` と通常の `Step` を切り替える。[IPracticeOutput](https://github.com/traP-jp/h26w_07/blob/29f66451116b8052a0c2e34187a0a065c03487ab/Assets/Program/Contracts/Game/PracticeOutput.cs) から Core の `PracticeLesson` を参照する。 | Tutorial.Model が進行を持つ。Type II は実行方針を読み、更新前後の状態と事象を通知する。Core にシナリオや表示文を渡さない。 |
 | 終了 | [GameSessionLifetime](https://github.com/traP-jp/h26w_07/blob/29f66451116b8052a0c2e34187a0a065c03487ab/Assets/Program/CompositionRoot/GameSessionLifetime.cs) で入力と演出を終了し、次の Game または Start に移る。 | 練習用の Scope を破棄し、Game または Start へ進む。 |
 
-**提案**　盤面・入力・HUD の設定を一か所に保てる Game 共用を第一候補にする。共用する場合も、要求の寿命、進行の所有者、データ読込の担当は個別に決める。通常営業に練習の状態を持ち越さずに済むかを、途中退出・再入場と遷移失敗の両方で確かめる。専用シーンを選ぶ場合は、盤面・入力・HUD の配線を通常営業とどう揃え続けるかを決める。
+**採用方針**　盤面・入力・HUD の設定を Game に集約する。入場要求は一度だけ消費し、遷移失敗時は取り消す。進行は Tutorial.Model、読込は Infrastructure.Content、入力と更新の仲介は Type II が担当する。
 
-## 決定後に引き継ぐ作業
+## 試作から引き継ぐ作業
 
 | 対象 | 引き継ぐものと確認項目 |
 |---|---|
@@ -39,4 +39,4 @@
 
 [契約と検証項目 V01〜V08](contracts.md) ｜ [作業一覧](issues.md) ｜ [設計案の概要](README.md)
 
-この表は担当割り当てや着手承認を変更しない。採用する構成と統合先が決まり次第、設計と公式 Dependencies を照合し、同じ範囲を二重に実装しないよう試作の再利用範囲を記録する。
+この表は担当割り当てや着手承認を変更しない。設計と公式 Dependencies を照合し、試作と重複する実装を避ける。
